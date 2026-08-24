@@ -15,11 +15,12 @@
     "node": ">=18.17"
   },
   "dependencies": {
+    "dotenv": "^16.4.5",
     "express": "^4.19.2",
-    "dotenv": "^16.4.5"
+    "js-yaml": "^4.3.1"
   },
   "devDependencies": {
-    "eslint": "^9.9.0",
-    "@eslint/js": "^9.9.0"
+    "@eslint/js": "^9.9.0",
+    "eslint": "^9.9.0"
   }
 }
