@@ -14,6 +14,7 @@ import {
   clearCredentials,
   DecryptError,
 } from '../services/credentialStore.js';
+import { registerXtreamSource } from '../services/epgService.js';
 import * as store from '../store.js';
 import { logger } from '../utils/logger.js';
 
@@ -94,6 +95,12 @@ xtreamRouter.post('/xtream/import', async (req, res) => {
       // sourceRef nunca guarda credencial: o registro fica visivel na API.
       sourceRef: baseUrl,
       parsed,
+    });
+
+    registerXtreamSource(parsed.channels, {
+      baseUrl,
+      username: credentials.username,
+      password: credentials.password,
     });
 
     if (remember && !useSaved) {

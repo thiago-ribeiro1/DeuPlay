@@ -1263,3 +1263,132 @@ svg.icon,
   line-height: 1.45;
   color: var(--text-muted);
 }
+
+/* epg: agora / a seguir sobre o player */
+.epg {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(380px, calc(100% - 32px));
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-md);
+  background: rgba(8, 13, 24, 0.78);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 14px 34px -18px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 0.3s var(--ease),
+    transform 0.3s var(--ease);
+}
+
+.epg[hidden] {
+  display: none;
+}
+
+.epg[data-visible='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+.epg__block {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  align-items: baseline;
+  column-gap: 10px;
+  row-gap: 2px;
+  min-width: 0;
+}
+
+.epg__block[hidden],
+.epg__empty[hidden] {
+  display: none;
+}
+
+.epg__label {
+  grid-row: span 2;
+  align-self: start;
+  justify-self: start;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.epg__block--next .epg__label {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+}
+
+.epg__title {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.epg__block--next .epg__title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.epg__time {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.epg__progress {
+  grid-column: 2;
+  height: 3px;
+  margin-top: 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.epg__progress i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.epg__empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.epg[data-empty='true'] {
+  width: auto;
+  padding: 8px 12px;
+}
+
+@media (max-width: 560px) {
+  .epg {
+    top: 10px;
+    left: 10px;
+    width: calc(100% - 20px);
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .epg__title {
+    font-size: 13px;
+  }
+}

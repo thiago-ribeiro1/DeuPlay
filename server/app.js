@@ -14,6 +14,7 @@ import { xtreamRouter } from './routes/xtream.js';
 import { channelsRouter } from './routes/channels.js';
 import { playbackRouter } from './routes/playback.js';
 import { streamsRouter } from './routes/streams.js';
+import { epgRouter } from './routes/epg.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(__dirname, '..', 'public');
@@ -34,6 +35,7 @@ app.use('/api', xtreamRouter);
 app.use('/api', channelsRouter);
 app.use('/api', playbackRouter);
 app.use('/api', streamsRouter);
+app.use('/api', epgRouter);
 
 app.get('/admin', (req, res) => {
   res.sendFile(path.join(publicDir, 'admin.html'));

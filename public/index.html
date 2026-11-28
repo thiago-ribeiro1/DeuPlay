@@ -13,10 +13,7 @@
       name="keywords"
       content="iptv, m3u, player, canais, tv, streaming, tvbox, assistir tv online, tv online grátis"
     />
-    <meta
-      property="og:image"
-      content="https://deuplay.vercel.app/img/glenn-carstens-peters-EOQhsfFBhRk-unsplash.jpg"
-    />
+    <meta property="og:image" content="img/glenn-carstens-peters-EOQhsfFBhRk-unsplash.jpg" />
     <title>DeuPlay</title>
 
     <link rel="icon" type="image/x-icon" href="img/icon.png" />
@@ -264,6 +261,21 @@
                 </button>
               </div>
             </div>
+
+            <aside class="epg" id="epgOverlay" aria-live="polite" aria-label="Programação" hidden>
+              <div class="epg__block" id="epgNow">
+                <span class="epg__label">Agora</span>
+                <p class="epg__title" id="epgNowTitle"></p>
+                <span class="epg__time" id="epgNowTime"></span>
+                <span class="epg__progress" aria-hidden="true"><i id="epgProgress"></i></span>
+              </div>
+              <div class="epg__block epg__block--next" id="epgNext">
+                <span class="epg__label">A seguir</span>
+                <p class="epg__title" id="epgNextTitle"></p>
+                <span class="epg__time" id="epgNextTime"></span>
+              </div>
+              <p class="epg__empty" id="epgEmpty">Programação indisponível</p>
+            </aside>
           </div>
 
           <div class="player__bar">

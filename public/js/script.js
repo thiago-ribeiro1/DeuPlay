@@ -190,6 +190,7 @@ async function renderImportedPlaylist(playlistId) {
   channels = await channelsResponse.json();
   currentChannel = null;
   stopPlayback();
+  resetEpg(null);
 
   buildGroupOptions();
   searchField.value = '';
@@ -362,6 +363,7 @@ async function loadChannel(channel) {
   currentChannel = target;
   updateSelection();
   updateNowPlaying(target);
+  if (target.id !== epgChannelId) resetEpg(target);
   endBackendSession(false);
 
   // Nunca decide o fluxo antes de saber o PLAYBACK_MODE real do backend:
@@ -768,6 +770,7 @@ btnRetry.addEventListener('click', () => loadChannel());
 videoElement.addEventListener('playing', () => {
   clearTimeout(watchdog);
   setPlayerState('playing');
+  maybeShowEpg();
 });
 
 videoElement.addEventListener('waiting', () =>
@@ -960,3 +963,120 @@ xtreamPanel.addEventListener('click', (event) => {
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && !xtreamPanel.hidden) closeXtream();
 });
+
+/* --------------------------------- EPG --------------------------------- */
+
+const epgOverlay = document.getElementById('epgOverlay');
+const epgNow = document.getElementById('epgNow');
+const epgNowTitle = document.getElementById('epgNowTitle');
+const epgNowTime = document.getElementById('epgNowTime');
+const epgProgress = document.getElementById('epgProgress');
+const epgNext = document.getElementById('epgNext');
+const epgNextTitle = document.getElementById('epgNextTitle');
+const epgNextTime = document.getElementById('epgNextTime');
+const epgEmpty = document.getElementById('epgEmpty');
+
+const EPG_VISIBLE_MS = 8000;
+const EPG_RETRY_MS = 10 * 60 * 1000;
+
+// Sem timeZone explicito: o navegador converte o horario UTC do painel para
+// o fuso do usuario.
+const epgTimeFormat = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+let epgChannelId = null;
+let epgData = null;
+let epgShownKey = '';
+let epgRequestId = 0;
+let epgHideTimer = null;
+let epgRefreshTimer = null;
+
+function resetEpg(channel) {
+  clearTimeout(epgRefreshTimer);
+  hideEpg(true);
+  epgChannelId = channel ? channel.id : null;
+  epgData = null;
+  epgShownKey = '';
+  if (epgChannelId) fetchEpg();
+}
+
+async function fetchEpg() {
+  const channelId = epgChannelId;
+  const requestId = ++epgRequestId;
+
+  let data;
+  try {
+    const response = await fetch('/api/channels/' + encodeURIComponent(channelId) + '/epg');
+    data = await response.json();
+  } catch {
+    data = { available: false };
+  }
+
+  // Resposta atrasada de um canal que o usuario ja deixou.
+  if (requestId !== epgRequestId || channelId !== epgChannelId) return;
+
+  epgData = data;
+  scheduleEpgRefresh();
+  maybeShowEpg();
+}
+
+// Busca de novo quando o programa atual termina, para trocar "Agora" e
+// "A seguir" sem recarregar a pagina.
+function scheduleEpgRefresh() {
+  clearTimeout(epgRefreshTimer);
+  const delay = epgData && epgData.available ? epgData.now.end - Date.now() + 1500 : EPG_RETRY_MS;
+  epgRefreshTimer = setTimeout(fetchEpg, Math.max(delay, 5000));
+}
+
+// Aparece so com o video tocando: durante o carregamento ele ficaria escondido
+// atras do spinner e ja teria sumido quando a imagem surgisse.
+function maybeShowEpg() {
+  if (!epgData || playerState.dataset.state !== 'playing') return;
+
+  const key = epgData.available ? epgChannelId + ':' + epgData.now.start : epgChannelId + ':empty';
+  if (key === epgShownKey) return;
+  epgShownKey = key;
+
+  renderEpg(epgData);
+  epgOverlay.hidden = false;
+  requestAnimationFrame(() => (epgOverlay.dataset.visible = 'true'));
+
+  clearTimeout(epgHideTimer);
+  epgHideTimer = setTimeout(() => hideEpg(false), EPG_VISIBLE_MS);
+}
+
+function renderEpg(data) {
+  const available = Boolean(data.available);
+  epgOverlay.dataset.empty = String(!available);
+  epgNow.hidden = !available;
+  epgEmpty.hidden = available;
+
+  if (!available) {
+    epgNext.hidden = true;
+    return;
+  }
+
+  epgNowTitle.textContent = data.now.title;
+  epgNowTime.textContent = formatEpgRange(data.now);
+  const progress = (Date.now() - data.now.start) / (data.now.end - data.now.start);
+  epgProgress.style.width = Math.min(100, Math.max(0, progress * 100)) + '%';
+
+  epgNext.hidden = !data.next;
+  if (data.next) {
+    epgNextTitle.textContent = data.next.title;
+    epgNextTime.textContent = formatEpgRange(data.next);
+  }
+}
+
+function formatEpgRange(program) {
+  return epgTimeFormat.format(program.start) + ' – ' + epgTimeFormat.format(program.end);
+}
+
+function hideEpg(immediate) {
+  clearTimeout(epgHideTimer);
+  epgOverlay.dataset.visible = 'false';
+  if (immediate) {
+    epgOverlay.hidden = true;
+    return;
+  }
+  epgHideTimer = setTimeout(() => (epgOverlay.hidden = true), 300);
+}

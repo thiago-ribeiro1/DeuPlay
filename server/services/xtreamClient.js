@@ -285,6 +285,21 @@ export async function importLiveCatalog({ baseUrl, username, password, account, 
   };
 }
 
+/**
+ * Programacao curta de um canal ao vivo (get_short_epg). O painel devolve
+ * titulos em base64 e horarios como timestamp UTC em segundos.
+ */
+export async function fetchShortEpg({ baseUrl, username, password, streamId, limit = 4 }) {
+  const payload = await requestJson(
+    apiUrl(baseUrl, username, password, {
+      action: 'get_short_epg',
+      stream_id: streamId,
+      limit,
+    })
+  );
+  return Array.isArray(payload && payload.epg_listings) ? payload.epg_listings : [];
+}
+
 // m3u8 quando o painel permitir: e o unico que o hls.js toca sem passar por
 // remux. ts fica como alternativa, ai o backend converte.
 function pickExtension(allowedFormats) {
