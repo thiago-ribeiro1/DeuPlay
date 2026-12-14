@@ -22,5 +22,8 @@
   "devDependencies": {
     "@eslint/js": "^9.9.0",
     "eslint": "^9.9.0"
+  },
+    "overrides": {
+    "qs": "^6.16.0"
   }
 }
